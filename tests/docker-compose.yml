@@ -9,8 +9,6 @@ services:
       MYSQL_PASSWORD: Sant0sh
     ports:
       - "3306:3306"
-    volumes:
-      - sequelize_typescript_migrations_mysql_data:/var/lib/mysql
 
   mariadb:
     image: mariadb:11.4
@@ -22,8 +20,6 @@ services:
       MARIADB_PASSWORD: Sant0sh
     ports:
       - "3307:3306"
-    volumes:
-      - sequelize_typescript_migrations_mariadb_data:/var/lib/mysql
 
   postgis:
     image: postgis/postgis:16-3.4
@@ -34,11 +30,3 @@ services:
       POSTGRES_PASSWORD: Sant0sh
     ports:
       - "5432:5432"
-    volumes:
-      - sequelize_typescript_migrations_postgis_data:/var/lib/postgresql/data
-
-
-volumes:
-  sequelize_typescript_migrations_mysql_data:
-  sequelize_typescript_migrations_mariadb_data:
-  sequelize_typescript_migrations_postgis_data:

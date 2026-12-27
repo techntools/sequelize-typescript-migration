@@ -28,6 +28,8 @@
     "test": "jest --detectOpenHandles --coverage",
     "test:watch": "jest --detectOpenHandles --watch",
     "test:debug": "node --inspect node_modules/.bin/jest --runInBand --no-colors --verbose --detectOpenHandles --watch --coverage false",
+    "test:services:start": "docker compose -f tests/docker-compose.yml up -d --wait",
+    "test:services:stop": "docker compose -f tests/docker-compose.yml down",
     "compile": "tsc --watch"
   },
   "files": [

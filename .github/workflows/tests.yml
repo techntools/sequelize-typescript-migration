@@ -1,0 +1,50 @@
+name: tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, development ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['20', '24']
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+    - name: Install dependencies
+      run: npm install
+    - name: Build
+      run: npm run build
+    - name: Test Services
+      run: npm run test:services:start
+    - name: Wait for Services
+      run: sleep 5
+    - name: Apply MySQL grants
+      run: |
+        docker compose -f tests/docker-compose.yml exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot' < tests/mysql/init.sql
+    - name: Run MySQL tests
+      run: npm test -- tests/mysql/
+    - name: Apply MariaDB grants
+      run: |
+        docker compose -f tests/docker-compose.yml exec -T mariadb sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb -uroot' < tests/mariadb/init.sql
+    - name: Run MariaDB tests
+      run: npm test -- tests/mariadb/
+    - name: Run Postgres tests
+      run: npm test -- tests/postgres/
+    - name: Run sqlite tests
+      run: npm test -- tests/sqlite/
