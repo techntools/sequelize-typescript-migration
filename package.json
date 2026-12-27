@@ -1,6 +1,6 @@
 {
   "name": "@techntools/sequelize-typescript-migration",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Migration tool for Sequelize & TypeScript users",
   "keywords": [
     "sequelize",
@@ -75,7 +75,7 @@
     "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=12"
+    "node": ">=20"
   },
   "directories": {
     "example": "example"
