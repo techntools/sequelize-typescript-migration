@@ -27,7 +27,7 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
     - name: Install dependencies
-      run: npm install
+      run: npm ci --no-audit --no-fund
     - name: Build
       run: npm run build
     - name: Test Services
