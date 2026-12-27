@@ -250,10 +250,3 @@ If you change a model and re-run the backend there should be a new file under `m
 ## Demo
 
 Check my [repo](https://github.com/techntools/sequelize-demo-app) for usage of the package. It uses sequelize-typescript.
-
-## Contributors
-
-- [Manda Ravalison](https://github.com/mandarvl)
-- [MohammadMojtaba Roshani](https://github.com/mmRoshani)
-- [Anthony Luzquiños](https://github.com/anthonylzq)
-- [Alexandr Cherednichenko](https://github.com/alexandr2110pro)
