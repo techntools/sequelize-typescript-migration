@@ -1,4 +1,5 @@
-import type { IAction } from "./getDiffActionsFromTables";
+import type { MigrationAction } from "./types";
+
 
 /*
  * Buckets run in this fixed order. The order already matches up/down
@@ -16,15 +17,15 @@ const orderedActionTypes: string[] = [
   "addIndex",
 ];
 
-const bucketIndex = (a: IAction): number => orderedActionTypes.indexOf(a.actionType);
+const bucketIndex = (a: MigrationAction): number => orderedActionTypes.indexOf(a.actionType);
 
-const topoSortBucket = (bucket: IAction[]): IAction[] => {
+const topoSortBucket = (bucket: MigrationAction[]): MigrationAction[] => {
   // Kahn's algorithm. Edge u -> v means u must come before v.
-  const originalIndex = new Map<IAction, number>();
+  const originalIndex = new Map<MigrationAction, number>();
   bucket.forEach((a, i) => originalIndex.set(a, i));
 
-  const inDegree = new Map<IAction, number>();
-  const outgoing = new Map<IAction, IAction[]>();
+  const inDegree = new Map<MigrationAction, number>();
+  const outgoing = new Map<MigrationAction, MigrationAction[]>();
   bucket.forEach((a) => {
     inDegree.set(a, 0);
     outgoing.set(a, []);
@@ -36,7 +37,7 @@ const topoSortBucket = (bucket: IAction[]): IAction[] => {
   // columns pointing at the same model) must count as one predecessor, so
   // both the edge push and the in-degree bump are guarded by a per-action
   // seen-set.
-  const seenDeps = new Set<IAction>();
+  const seenDeps = new Set<MigrationAction>();
   for (const a of bucket) {
     seenDeps.clear();
     for (const depName of a.depends) {
@@ -51,11 +52,11 @@ const topoSortBucket = (bucket: IAction[]): IAction[] => {
   }
 
   // Ties in the ready queue break by original index to keep order stable.
-  const ready: IAction[] = bucket
+  const ready: MigrationAction[] = bucket
     .filter((a) => (inDegree.get(a) || 0) === 0)
     .sort((x, y) => originalIndex.get(x)! - originalIndex.get(y)!);
 
-  const sorted: IAction[] = [];
+  const sorted: MigrationAction[] = [];
   while (ready.length) {
     const next = ready.shift()!;
     sorted.push(next);
@@ -82,9 +83,9 @@ const topoSortBucket = (bucket: IAction[]): IAction[] => {
   return sorted;
 };
 
-export default function sortActions(actions: IAction[]) {
-  const buckets: IAction[][] = orderedActionTypes.map(() => []);
-  const unknown: IAction[] = [];
+export default function sortActions(actions: MigrationAction[]) {
+  const buckets: MigrationAction[][] = orderedActionTypes.map(() => []);
+  const unknown: MigrationAction[] = [];
   for (const a of actions) {
     const i = bucketIndex(a);
     if (i < 0) {
@@ -94,5 +95,5 @@ export default function sortActions(actions: IAction[]) {
     }
   }
 
-  return ([] as IAction[]).concat(...buckets.map(topoSortBucket), unknown);
+  return ([] as MigrationAction[]).concat(...buckets.map(topoSortBucket), unknown);
 }

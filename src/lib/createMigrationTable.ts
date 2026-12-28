@@ -3,6 +3,7 @@ import {
   Sequelize,
 } from "sequelize-typescript";
 
+
 export default async function createMigrationTable(sequelize: Sequelize) {
   const queryInterface = sequelize.getQueryInterface();
 

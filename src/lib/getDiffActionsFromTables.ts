@@ -1,31 +1,14 @@
 import { diff } from "deep-diff";
 
-import type { Json } from "../constants";
 import sortActions from "./sortActions";
+import type { Json, MigrationAction } from "./types";
 
-export interface IAction {
-  actionType:
-    | "addColumn"
-    | "addIndex"
-    | "changeColumn"
-    | "createTable"
-    | "dropTable"
-    | "removeColumn"
-    | "removeIndex";
-  tableName: string;
-  attributes?: any;
-  attributeName?: any;
-  options?: any;
-  columnName?: any;
-  fields?: any[];
-  depends: string[];
-}
 
 export default function getDiffActionsFromTables(
   previousStateTables: Json,
   currentStateTables: Json
 ) {
-  const actions: IAction[] = [];
+  const actions: MigrationAction[] = [];
   const differences = diff(previousStateTables, currentStateTables);
 
   if (!differences) return actions;

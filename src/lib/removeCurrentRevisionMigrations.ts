@@ -1,16 +1,18 @@
 import * as fs from "fs";
 
+import { MigrationOptions } from './types';
+
+
 export default function removeCurrentRevisionMigrations(
-  revision,
-  migrationsPath,
-  options
+  revision: number,
+  migrationsPath: string,
+  options: MigrationOptions
 ): Promise<boolean> {
-  // if old files can't be deleted, we won't stop the execution
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  return new Promise<boolean>((resolve, reject) => {
-    if (options.keepFiles) resolve(false);
-
+  /*
+   * Even if old files can't be deleted, we will still continue the execution by
+   * not throwing/rejecting the promise.
+   */
+  return new Promise<boolean>((resolve, _reject) => {
     try {
       const files: string[] = fs.readdirSync(migrationsPath);
       if (files.length === 0) resolve(false);
@@ -28,8 +30,6 @@ export default function removeCurrentRevisionMigrations(
         if (i === files.length) resolve(false);
       });
     } catch (err) {
-      // if (options.debug) console.error(`Can't read dir: ${err}`);
-      // console.log(`Failed to delete mig file: ${error}`);
       if (options.debug) console.error(`Error Occurred: ${err}`);
       resolve(false);
     }

@@ -5,8 +5,8 @@ import type {
   MigrationState,
   SequelizeMigrations,
   SequelizeMigrationsMeta,
-} from "../constants";
-import getTableNamePerDialect from "../utils/getTableNamePerDialect"
+} from "./types";
+import getTableNamePerDialect from "./getTableNamePerDialect"
 
 
 export default async function getLastMigrationState(sequelize: Sequelize) {

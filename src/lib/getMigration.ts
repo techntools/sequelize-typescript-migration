@@ -1,4 +1,52 @@
-export default function getMigration(actions, options) {
+import type { Json, MigrationAction } from "./types";
+
+
+const propertyToStr = (obj: Json) => {
+  const values: string[] = [];
+
+  for (const k in obj) {
+    if (k === "seqType") {
+      values.push(`"type": ${obj[k]}`);
+
+      continue;
+    }
+
+    if (k === "defaultValue") {
+      if (obj[k] !== null) {
+        if (obj[k].internal) {
+          values.push(`"defaultValue": ${obj[k].value}`);
+
+          continue;
+        }
+
+        if (obj[k].notSupported) continue;
+      }
+
+      const x = { [k]: obj[k] };
+      const value = JSON.stringify(x).slice(1, -1);
+      values.push(value);
+
+      continue;
+    }
+
+    const x = { [k]: obj[k] };
+    values.push(JSON.stringify(x).slice(1, -1));
+  }
+
+  return `{ ${values.filter((v) => v !== "").reverse().join(", ")} }`;
+};
+
+const getAttributes = (attributes: Json) => {
+  const attrList: string[] = [];
+
+  for (const attr in attributes)
+    attrList.push(`"${attr}": ${propertyToStr(attributes[attr])}`);
+
+  return `{\n${attrList.join(",\n")}\n}`;
+};
+
+
+export default function getMigration(actions: MigrationAction[], options: { debug?: boolean } = {}) {
   const commandsUp: string[] = [];
   const commandsDown: string[] = [];
   const consoleOut: string[] = [];
@@ -106,47 +154,3 @@ export default function getMigration(actions, options) {
 
   return { commandsUp, commandsDown, consoleOut };
 }
-
-const propertyToStr = (obj) => {
-  const values: string[] = [];
-
-  for (const k in obj) {
-    if (k === "seqType") {
-      values.push(`"type": ${obj[k]}`);
-
-      continue;
-    }
-
-    if (k === "defaultValue") {
-      if (obj[k] !== null) {
-        if (obj[k].internal) {
-          values.push(`"defaultValue": ${obj[k].value}`);
-
-          continue;
-        }
-
-        if (obj[k].notSupported) continue;
-      }
-
-      const x = { [k]: obj[k] };
-      const value = JSON.stringify(x).slice(1, -1);
-      values.push(value);
-
-      continue;
-    }
-
-    const x = { [k]: obj[k] };
-    values.push(JSON.stringify(x).slice(1, -1));
-  }
-
-  return `{ ${values.filter((v) => v !== "").reverse().join(", ")} }`;
-};
-
-const getAttributes = (attrs) => {
-  const ret: string[] = [];
-
-  for (const attrName in attrs)
-    ret.push(`"${attrName}": ${propertyToStr(attrs[attrName])}`);
-
-  return `{\n${ret.join(",\n")}\n}`;
-};

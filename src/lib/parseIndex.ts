@@ -1,5 +1,7 @@
 import * as crypto from "crypto";
-import type { IndexesOptions } from "sequelize/types";
+
+import type { IndexesOptions } from "sequelize";
+
 
 export default function parseIndex(idx: IndexesOptions) {
   const result: { [x: string]: unknown } = {};

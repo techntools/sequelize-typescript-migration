@@ -1,13 +1,21 @@
 import * as fs from "fs";
-import beautify from "js-beautify";
 import * as path from "path";
 
-import removeCurrentRevisionMigrations from "./removeCurrentRevisionMigrations";
+import beautify from "js-beautify";
 
-export default async function writeMigration(currentState, migration, options) {
+import type { MigrationOptions, MigrationState } from "./types";
+import removeCurrentRevisionMigrations from "./removeCurrentRevisionMigrations";
+import getMigration from "./getMigration";
+
+
+export default async function writeMigration(
+  currentState: MigrationState,
+  migration: ReturnType<typeof getMigration>,
+  options: MigrationOptions
+) {
   await removeCurrentRevisionMigrations(
     currentState.revision,
-    options.outDir,
+    options.outDir!,
     options
   );
 
@@ -178,10 +186,10 @@ export default async function writeMigration(currentState, migration, options) {
     { indent_size: 2 }
   );
 
-  const revisionNumber = currentState.revision.toString().padStart(8, "0");
+  const revisionNumber = currentState.revision!.toString().padStart(8, "0");
 
   const filename = path.join(
-    options.outDir,
+    options.outDir!,
     `${revisionNumber}-${name.replace(/[\s-]/g, "_")}.js`
   );
 

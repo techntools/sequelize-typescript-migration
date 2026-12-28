@@ -1,17 +1,14 @@
-import type {
-  Model,
-  ModelAttributeColumnOptions,
-  ModelStatic
-} from "sequelize/types";
+import type { Model, ModelAttributeColumnOptions, ModelStatic } from "sequelize";
 import type { Sequelize } from "sequelize-typescript";
-import { makeColumnName } from "./makeColumnName";
+
+import type { ReverseModelsOptions } from "./types";
+
 import parseIndex from "./parseIndex";
 import reverseSequelizeColType from "./reverseSequelizeColType";
 import reverseSequelizeDefValueType from "./reverseSequelizeDefValueType";
 
-export type ReverseModelsOptions = {
-  useSnakeCase?: boolean;
-}
+import { snakeCase } from "../util";
+
 
 export default function reverseModels(
   sequelize: Sequelize,
@@ -80,7 +77,7 @@ export default function reverseModels(
         if (attribute[key] !== undefined) rowAttribute[key] = attribute[key];
       });
 
-      resultAttributes[makeColumnName(column, options.useSnakeCase)] = rowAttribute;
+      resultAttributes[options.useSnakeCase ? snakeCase(column) : column] = rowAttribute;
     } // attributes in model
 
     tables[model.tableName] = {
